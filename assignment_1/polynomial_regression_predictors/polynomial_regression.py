@@ -10,12 +10,14 @@ import numpy as np
 import pandas as pd
 import matplotlib.pyplot as plt
 
-from sklearn.datasets import fetch_california_housing
 from sklearn.model_selection import train_test_split, KFold, cross_validate
 from sklearn.preprocessing import StandardScaler, PolynomialFeatures
 from sklearn.linear_model import LinearRegression
 from sklearn.pipeline import make_pipeline
 from sklearn.metrics import mean_absolute_error, mean_squared_error, r2_score
+
+# Always work inside this script's folder, wherever it is run from
+os.chdir(os.path.dirname(os.path.abspath(__file__)))
 
 os.makedirs("figures", exist_ok=True)
 os.makedirs("results", exist_ok=True)
@@ -31,9 +33,15 @@ def show(table):
     print(table.round(6).to_string(index=False))
 
 
-# 1. LOAD DATASET
+# 1. LOAD DATASET (the cleaned CSV file produced by Q1)
 
-df = fetch_california_housing(as_frame=True).frame
+CLEAN_FILE = "data/california_housing_clean.csv"
+
+df = pd.read_csv(CLEAN_FILE)
+
+heading("DATASET INFORMATION")
+print("Source file:", CLEAN_FILE)
+print("Shape:", df.shape)
 
 target = "MedHouseVal"
 features = ["MedInc", "HouseAge", "AveRooms", "AveBedrms",
@@ -225,6 +233,7 @@ plt.xlabel("Actual House Value")
 plt.ylabel("Predicted House Value")
 plt.title(f"Actual vs Predicted — Polynomial Degree {best_degree}")
 plt.tight_layout()
+plt.savefig("figures/polynomial_actual_vs_predicted.png", dpi=300)
 plt.close()
 
 # Residuals vs predicted
@@ -235,6 +244,7 @@ plt.xlabel("Predicted Values")
 plt.ylabel("Residuals")
 plt.title(f"Residuals vs Predicted — Polynomial Degree {best_degree}")
 plt.tight_layout()
+plt.savefig("figures/polynomial_residuals_vs_predicted.png", dpi=300)
 plt.close()
 
 # Training and validation error vs degree
@@ -248,6 +258,7 @@ plt.xticks(degrees)
 plt.legend()
 plt.grid(alpha=0.3)
 plt.tight_layout()
+plt.savefig("figures/error_vs_degree.png", dpi=300)
 plt.close()
 
 
